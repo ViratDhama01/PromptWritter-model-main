@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lexica - AI Prompt Writer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0A0A0A;
+            --primary-accent: #00BFFF;
+            --secondary-accent: #FF4C4C;
+            --neutral-text: #E0E0E0;
+            --button-bg: rgba(255,255,255,0.08);
+            --button-hover: rgba(255,255,255,0.15);
+            --logo-color: #00FFFF;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'IBM Plex Mono', monospace;
+            background-color: var(--bg-color);
+            color: var(--neutral-text);
+            overflow-x: hidden;
+            font-smoothing: antialiased;
+        }
+
+        #background-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--logo-color);
+            text-align: center;
+            margin-bottom: 20px;
+            filter: drop-shadow(0 0 6px var(--logo-color));
+        }
+
+        .subtitle {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            text-align: center;
+            margin-bottom: 40px;
+            color: var(--neutral-text);
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--neutral-text);
+        }
+
+        textarea {
+            width: 100%;
+            padding: 15px;
+            background-color: rgba(0,0,0,0.6);
+            border: 1px solid var(--primary-accent);
+            border-radius: 5px;
+            color: var(--neutral-text);
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 1rem;
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        textarea::placeholder {
+            color: rgba(224,224,224,0.6);
+        }
+
+        button {
+            background-color: var(--button-bg);
+            border: 1px solid var(--primary-accent);
+            color: var(--neutral-text);
+            padding: 15px 30px;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 600;
+            font-size: 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        button:hover {
+            background-color: var(--button-hover);
+        }
+
+        .result {
+            background-color: rgba(0,0,0,0.6);
+            border: 1px solid var(--secondary-accent);
+            border-radius: 5px;
+            padding: 20px;
+            margin-top: 20px;
+            position: relative;
+        }
+
+        .result h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--neutral-text);
+        }
+
+        .result p {
+            font-family: 'IBM Plex Mono', monospace;
+            line-height: 1.6;
+            white-space: pre-wrap;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: var(--primary-accent);
+            color: var(--bg-color);
+            border: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            font-size: 0.8rem;
+            color: rgba(224,224,224,0.6);
+        }
+
+        @media (max-width: 768px) {
+            .logo {
+                font-size: 2rem;
+            }
+            .subtitle {
+                font-size: 1rem;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            #background-canvas {
+                display: none;
+            }
+            body {
+                background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="%230A0A0A"/><circle cx="50" cy="50" r="2" fill="%2300BFFF"/><circle cx="30" cy="30" r="1" fill="%23FF4C4C"/><circle cx="70" cy="70" r="1" fill="%2300BFFF"/></svg>');
+                background-size: cover;
+            }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="background-canvas"></canvas>
+    <div class="container">
+        <h1 class="logo">LEXICA</h1>
+        <p class="subtitle">AI Prompt Writer & Exam Prep</p>
+
+        <div class="input-group">
+            <label for="user-input">Describe your task:</label>
+            <textarea id="user-input" placeholder="e.g. help me to code in python"></textarea>
+        </div>
+
+        <button id="generate-btn" aria-label="Generate new prompt">⚡ Generate New Prompt</button>
+
+        <div id="result-container" class="result" style="display: none;">
+            <h3>Generated Prompt:</h3>
+            <p id="result-text"></p>
+            <button class="copy-btn" aria-label="Copy to clipboard">Copy</button>
+        </div>
+
+        <div class="footer">
+            Made by Virat Dhama. All rights reserved. © 2024
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('background-canvas');
+        const ctx = canvas.getContext('2d');
+        let animationId;
+        let particles = [];
+        let traces = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        function createTraces() {
+            traces = [];
+            const numTraces = 20;
+            for (let i = 0; i < numTraces; i++) {
+                traces.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    length: Math.random() * 200 + 100,
+                    angle: Math.random() * Math.PI * 2,
+                    color: Math.random() > 0.5 ? '#00BFFF' : '#FF4C4C'
+                });
+            }
+        }
+
+        function createParticles() {
+            particles = [];
+            const numParticles = 50;
+            for (let i = 0; i < numParticles; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    vx: (Math.random() - 0.5) * 2,
+                    vy: (Math.random() - 0.5) * 2,
+                    color: Math.random() > 0.5 ? '#00BFFF' : '#FF4C4C',
+                    size: Math.random() * 3 + 1
+                });
+            }
+        }
+
+        function drawTraces() {
+            ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+            ctx.lineWidth = 1;
+            traces.forEach(trace => {
+                ctx.beginPath();
+                ctx.moveTo(trace.x, trace.y);
+                ctx.lineTo(
+                    trace.x + Math.cos(trace.angle) * trace.length,
+                    trace.y + Math.sin(trace.angle) * trace.length
+                );
+                ctx.stroke();
+            });
+        }
+
+        function updateParticles() {
+            particles.forEach(particle => {
+                particle.x += particle.vx;
+                particle.y += particle.vy;
+
+                if (particle.x < 0 || particle.x > canvas.width) particle.vx *= -1;
+                if (particle.y < 0 || particle.y > canvas.height) particle.vy *= -1;
+            });
+        }
+
+        function drawParticles() {
+            particles.forEach(particle => {
+                ctx.fillStyle = particle.color;
+                ctx.beginPath();
+                ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Add glow
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = particle.color;
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            });
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawTraces();
+            updateParticles();
+            drawParticles();
+            animationId = requestAnimationFrame(animate);
+        }
+
+        function init() {
+            resizeCanvas();
+            createTraces();
+            createParticles();
+            animate();
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        init();
+
+        // UI Logic
+        const generateBtn = document.getElementById('generate-btn');
+        const userInput = document.getElementById('user-input');
+        const resultContainer = document.getElementById('result-container');
+        const resultText = document.getElementById('result-text');
+        const copyBtn = document.querySelector('.copy-btn');
+
+        generateBtn.addEventListener('click', () => {
+            const input = userInput.value.trim();
+            if (input) {
+                // Simulate generation (replace with actual API call)
+                resultText.textContent = `Create a highly detailed, comprehensive AI prompt based on the following user request. Make it as detailed and well-structured as a short essay, covering all relevant aspects, context, instructions, and examples. Ensure it's professional and actionable: ${input}`;
+                resultContainer.style.display = 'block';
+            } else {
+                alert('Please enter a description.');
+            }
+        });
+
+        copyBtn.addEventListener('click', () => {
+            navigator.clipboard.writeText(resultText.textContent).then(() => {
+                alert('Copied to clipboard!');
+            });
+        });
+    </script>
+</body>
+</html>

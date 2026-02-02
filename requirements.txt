@@ -1,0 +1,11 @@
+streamlit
+scikit-learn
+pandas
+numpy
+joblib
+transformers
+torch
+accelerate
+requests
+flask
+flask-cors
